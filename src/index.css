@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #0b0f19;
+    color: #f1f5f9;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.silhouette-hidden {
+  filter: brightness(0) contrast(1000%);
+}
+
+.silhouette-revealed {
+  filter: brightness(1) contrast(100%) drop-shadow(0 12px 20px rgba(11, 15, 25, 0.5));
+}
+
+@keyframes pokeball-confetti-burst {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.9);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 0px), var(--ty, 120px), 0) rotate(var(--rot, 360deg)) scale(0.75);
+  }
+}
+
+.pokeball-confetti-piece {
+  animation: pokeball-confetti-burst var(--dur, 950ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pokeball-confetti-piece {
+    animation: none;
+    opacity: 0;
+  }
+}

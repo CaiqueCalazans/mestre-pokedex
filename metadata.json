@@ -1,0 +1,6 @@
+{
+  "name": "Mestre Pokédex — Arquitetura por Skills",
+  "description": "Quiz Quem é Esse Pokémon refatorado e organizado em 7 skills modulares independentes para evolução contínua.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

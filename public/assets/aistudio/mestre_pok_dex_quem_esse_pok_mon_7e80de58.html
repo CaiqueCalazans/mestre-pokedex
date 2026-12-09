@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mestre Pokédex — Quem é Esse Pokémon?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0b0f19;
+      --bg-card: #131b2e;
+      --bg-subtle: #19233c;
+      --bg-input: #0f1626;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #ef4444;
+      --primary-hover: #dc2626;
+      --secondary: #3b82f6;
+      --secondary-soft: rgba(59, 130, 246, 0.16);
+      --accent-gold: #f59e0b;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.16);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --border: #24304a;
+      --shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.65), 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.09), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(239, 68, 68, 0.08), transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cabeçalho Pokédex Dark */
+    .header {
+      background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+      color: #ffffff;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .db-status {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(11, 15, 25, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sound-toggle-btn {
+      background: rgba(11, 15, 25, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .sound-toggle-btn:hover {
+      background: rgba(11, 15, 25, 0.58);
+      transform: scale(1.04);
+    }
+
+    /* Painel de XP e Evolução do Treinador */
+    .trainer-panel {
+      background: linear-gradient(to right, #131b2e, #18233c);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .trainer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .xp-text {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .xp-text strong {
+      color: var(--text-main);
+    }
+
+    .xp-bar-track {
+      width: 100%;
+      height: 7px;
+      background: #0b0f19;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 55%, #f59e0b 100%);
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .xp-float {
+      position: absolute;
+      right: 20px;
+      top: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #86efac;
+      background: rgba(22, 163, 74, 0.25);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 2px 9px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+
+    .xp-float.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Barra de Vidas SVG e Estatísticas */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 20px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lives {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pokeball-life {
+      width: 24px;
+      height: 24px;
+      transition: transform 0.3s ease, filter 0.3s ease, opacity 0.3s ease;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+    }
+
+    .pokeball-life.lost {
+      filter: grayscale(100%) brightness(0.6);
+      opacity: 0.3;
+      transform: scale(0.84);
+    }
+
+    .scores {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+    }
+
+    .stat-pill.combo strong {
+      color: var(--accent-gold);
+    }
+
+    .stat-pill.life-prog strong {
+      color: #4ade80;
+    }
+
+    /* Seletor de Dificuldade e Multi-Geração */
+    .config-section {
+      padding: 13px 20px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .config-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .difficulty-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .diff-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .diff-btn:hover {
+      color: var(--text-main);
+    }
+
+    .diff-btn.active[data-diff="easy"] {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.4);
+    }
+
+    .diff-btn.active[data-diff="medium"] {
+      background: rgba(59, 130, 246, 0.22);
+      color: #60a5fa;
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.45);
+    }
+
+    .diff-btn.active[data-diff="hard"] {
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+      box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.45);
+    }
+
+    .diff-rule-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Checkboxes de Multi-Geração */
+    .gen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .gen-quick-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: #60a5fa;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      background: var(--secondary-soft);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .gen-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .gen-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .gen-chip input[type="checkbox"] {
+      accent-color: var(--secondary);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .gen-chip.checked {
+      background: var(--secondary-soft);
+      border-color: rgba(59, 130, 246, 0.55);
+      color: var(--text-main);
+    }
+
+    /* Palco da Silhueta (Contraste iluminado sobre o tema escuro para destacar silhueta preta) */
+    .stage {
+      position: relative;
+      margin: 13px 20px;
+      height: 245px;
+      border-radius: 16px;
+      background: radial-gradient(circle at center, #dbeafe 0%, #93c5fd 45%, #1e293b 100%);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(11, 15, 25, 0.55);
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      border: 12px solid rgba(15, 23, 42, 0.12);
+      pointer-events: none;
+    }
+
+    .dex-number {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #93c5fd;
+      background: rgba(11, 15, 25, 0.85);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 3;
+    }
+
+    .dex-number.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gen-tag {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(11, 15, 25, 0.85);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      z-index: 3;
+    }
+
+    .cry-replay-btn {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(11, 15, 25, 0.88);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      z-index: 4;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .cry-replay-btn.visible {
+      display: inline-flex;
+    }
+
+    .cry-replay-btn:hover {
+      background: rgba(30, 58, 138, 0.92);
+      transform: scale(1.03);
+    }
+
+    /* Barra de Cronômetro */
+    .timer-wrapper {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: rgba(11, 15, 25, 0.55);
+      z-index: 4;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--secondary);
+      transition: width 0.1s linear, background-color 0.2s ease;
+    }
+
+    .timer-fill.warning {
+      background: var(--accent-gold);
+    }
+
+    .timer-fill.danger {
+      background: var(--primary);
+    }
+
+    .timer-badge {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: rgba(11, 15, 25, 0.88);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 3;
+    }
+
+    /* Silhueta Rigorosa */
+    #pokemon-img {
+      width: 194px;
+      height: 194px;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      opacity: 0;
+      filter: brightness(0) contrast(1000%);
+      transition: filter 0.45s ease, transform 0.35s ease, opacity 0.18s ease;
+      z-index: 2;
+    }
+
+    #pokemon-img.ready {
+      opacity: 1;
+    }
+
+    #pokemon-img.revealed {
+      filter: brightness(1) contrast(100%) drop-shadow(0 10px 18px rgba(11, 15, 25, 0.45));
+      transform: scale(1.06) rotate(0deg) scaleX(1) !important;
+    }
+
+    .loader {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(15, 23, 42, 0.25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      z-index: 1;
+    }
+
+    .loader.hidden {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Área de Digitação (Médio e Difícil) */
+    .type-answer-box {
+      padding: 0 20px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .type-answer-box.active {
+      display: flex;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .name-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .name-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .name-input:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .name-input.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .name-input.wrong {
+      border-color: var(--primary);
+      background: var(--danger-bg);
+    }
+
+    .submit-name-btn {
+      background: var(--secondary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .submit-name-btn:hover:not(:disabled) {
+      background: #2563eb;
+    }
+
+    .submit-name-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* Grade de Alternativas (4 botões no Fácil e Médio) */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      padding: 0 20px 14px;
+    }
+
+    .options-grid.hidden {
+      display: none;
+    }
+
+    .option-btn {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 44px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--secondary);
+      background: var(--secondary-soft);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #86efac;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--primary);
+      color: #fca5a5;
+    }
+
+    /* Feedback e Botão Próximo */
+    .footer-action {
+      padding: 0 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feedback-msg {
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 22px;
+      color: var(--text-muted);
+    }
+
+    .feedback-msg.win { color: #4ade80; }
+    .feedback-msg.lose { color: #f87171; }
+
+    .next-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--secondary);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      display: none;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    .next-btn:hover {
+      background: #2563eb;
+    }
+
+    .next-btn.restart {
+      background: var(--primary);
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
+    }
+
+    .next-btn.restart:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Toast discreto */
+    .toast-notice {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast-notice.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 480px) {
+      .gen-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stage {
+        height: 215px;
+      }
+      #pokemon-img {
+        width: 168px;
+        height: 168px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-container">
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#0f172a" stroke-width="6"/>
+          <path d="M 4 50 A 46 46 0 0 1 96 50 Z" fill="#ef4444"/>
+          <line x1="4" y1="50" x2="96" y2="50" stroke="#0f172a" stroke-width="7"/>
+          <circle cx="50" cy="50" r="15" fill="#ffffff" stroke="#0f172a" stroke-width="6"/>
+          <circle cx="50" cy="50" r="6" fill="#94a3b8"/>
+        </svg>
+        <div>
+          <h1>Mestre Pokédex</h1>
+          <span>Quem é Esse Pokémon? • 1.025 Espécies</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="db-status" id="db-status">Carregando...</span>
+        <button type="button" class="sound-toggle-btn" id="sound-toggle-btn" title="Ativar/Silenciar som" aria-label="Alternar som">🔊</button>
+      </div>
+    </header>
+
+    <!-- Painel de XP e Evolução de Treinador -->
+    <section class="trainer-panel" aria-label="Progresso do Treinador">
+      <div class="trainer-top">
+        <span class="rank-badge" id="rank-badge">🧢 Treinador Iniciante</span>
+        <span class="xp-text">XP: <strong id="xp-current">0</strong> / <strong id="xp-next">100</strong></span>
+      </div>
+      <div class="xp-bar-track">
+        <div class="xp-bar-fill" id="xp-bar-fill"></div>
+      </div>
+      <span class="xp-float" id="xp-float">+10 XP</span>
+    </section>
+
+    <!-- Barra de Vidas SVG e Estatísticas -->
+    <section class="status-bar" aria-label="Vidas e Pontuação">
+      <div class="lives" id="lives-container" title="Vidas restantes"></div>
+      <div class="scores">
+        <span class="stat-pill">Pontos: <strong id="score">0</strong></span>
+        <span class="stat-pill">Recorde: <strong id="highscore">0</strong></span>
+        <span class="stat-pill combo">Seq: <strong id="streak">0</strong>🔥 (Máx: <strong id="best-streak">0</strong>)</span>
+        <span class="stat-pill life-prog" title="Ganhe +1 vida a cada 50 Pokémon acertados">Vida Extra: <strong id="discovered-progress">0/50</strong></span>
+      </div>
+    </section>
+
+    <!-- Configurações: Dificuldade e Multi-Geração -->
+    <section class="config-section">
+      <div class="config-row">
+        <span class="config-label">Dificuldade:</span>
+        <div class="difficulty-group" role="group" aria-label="Nível de dificuldade">
+          <button type="button" class="diff-btn active" data-diff="easy">Fácil (5♥)</button>
+          <button type="button" class="diff-btn" data-diff="medium">Médio (4♥)</button>
+          <button type="button" class="diff-btn" data-diff="hard">Difícil (3♥)</button>
+        </div>
+      </div>
+
+      <div class="diff-rule-hint" id="diff-rule-hint">
+        <span>Modo Fácil: 5 vidas • Escolha entre 4 nomes • 25s</span>
+      </div>
+
+      <div>
+        <div class="gen-header">
+          <span class="config-label">Gerações Ativas (<span id="active-pool-count">1025</span> Pokémon):</span>
+          <div class="gen-quick-actions">
+            <button type="button" class="mini-btn" id="btn-select-all">Marcar Todas</button>
+            <button type="button" class="mini-btn" id="btn-clear-gens">Limpar</button>
+          </div>
+        </div>
+        <div class="gen-grid" id="gen-grid" style="margin-top: 7px;"></div>
+      </div>
+    </section>
+
+    <!-- Palco da Silhueta -->
+    <section class="stage" aria-live="polite">
+      <span class="dex-number" id="dex-number">#0000</span>
+      <span class="gen-tag" id="gen-tag">Gen 1 • Kanto</span>
+      <button type="button" class="cry-replay-btn" id="cry-replay-btn">🔊 Ouvir som</button>
+      <span class="timer-badge" id="timer-badge">25.0s</span>
+      <div class="loader" id="loader"></div>
+      <img id="pokemon-img" alt="Silhueta de um Pokémon misterioso" />
+      <div class="timer-wrapper" id="timer-wrapper">
+        <div class="timer-fill" id="timer-fill"></div>
+      </div>
+    </section>
+
+    <!-- Campo de Digitação (Médio e Difícil) -->
+    <section class="type-answer-box" id="type-answer-box">
+      <form class="input-row" id="guess-form" autocomplete="off">
+        <input
+          type="text"
+          id="name-input"
+          class="name-input"
+          placeholder="Digite o nome do Pokémon..."
+          aria-label="Nome do Pokémon"
+        />
+        <button type="submit" class="submit-name-btn" id="submit-name-btn">Confirmar</button>
+      </form>
+    </section>
+
+    <!-- Alternativas (4 botões no Fácil e Médio) -->
+    <section class="options-grid" id="options-grid"></section>
+
+    <!-- Feedback e Próxima Rodada -->
+    <section class="footer-action">
+      <p class="feedback-msg" id="feedback-msg">Observe a silhueta e descubra o Pokémon!</p>
+      <button class="next-btn" id="next-btn" type="button">Próximo Pokémon ➔</button>
+    </section>
+  </main>
+
+  <div class="toast-notice" id="toast-notice"></div>
+
+  <script>
+    // 1. Definição das 9 Gerações Oficiais (1 a 1025)
+    const GENERATIONS = [
+      { id: 1, short: "Gen 1 • Kanto", label: "Gen 1 (Kanto)", start: 1, end: 151 },
+      { id: 2, short: "Gen 2 • Johto", label: "Gen 2 (Johto)", start: 152, end: 251 },
+      { id: 3, short: "Gen 3 • Hoenn", label: "Gen 3 (Hoenn)", start: 252, end: 386 },
+      { id: 4, short: "Gen 4 • Sinnoh", label: "Gen 4 (Sinnoh)", start: 387, end: 493 },
+      { id: 5, short: "Gen 5 • Unova", label: "Gen 5 (Unova)", start: 494, end: 649 },
+      { id: 6, short: "Gen 6 • Kalos", label: "Gen 6 (Kalos)", start: 650, end: 721 },
+      { id: 7, short: "Gen 7 • Alola", label: "Gen 7 (Alola)", start: 722, end: 809 },
+      { id: 8, short: "Gen 8 • Galar", label: "Gen 8 (Galar)", start: 810, end: 905 },
+      { id: 9, short: "Gen 9 • Paldea", label: "Gen 9 (Paldea)", start: 906, end: 1025 }
+    ];
+
+    // 2. Regras Exatas dos Níveis de Dificuldade
+    const DIFFICULTIES = {
+      easy: {
+        name: "Fácil",
+        initialLives: 5,
+        allowInput: false,
+        showButtons: true,
+        optionsCount: 4,
+        timeLimit: 25,
+        showGenHint: true,
+        baseXP: 10,
+        basePoints: 10,
+        ruleText: "Modo Fácil: 5 vidas • Escolha entre 4 nomes • 25s por rodada"
+      },
+      medium: {
+        name: "Médio",
+        initialLives: 4,
+        allowInput: true,
+        showButtons: true,
+        optionsCount: 4,
+        timeLimit: 20,
+        showGenHint: true,
+        baseXP: 20,
+        basePoints: 20,
+        ruleText: "Modo Médio: 4 vidas • Digite o nome OU escolha entre 4 opções • 20s"
+      },
+      hard: {
+        name: "Difícil",
+        initialLives: 3,
+        allowInput: true,
+        showButtons: false,
+        optionsCount: 0,
+        timeLimit: 15,
+        showGenHint: false,
+        baseXP: 35,
+        basePoints: 35,
+        ruleText: "Modo Difícil: 3 vidas • Apenas digite o nome (sem opções) • 15s"
+      }
+    };
+
+    // 3. Patentes de Evolução de Treinador (XP)
+    const TRAINER_RANKS = [
+      { minXP: 0, title: "🧢 Treinador Iniciante" },
+      { minXP: 100, title: "🧭 Explorador de Ginásio" },
+      { minXP: 300, title: "🏅 Líder de Ginásio" },
+      { minXP: 650, title: "⚔️ Elite dos 4" },
+      { minXP: 1200, title: "🏆 Campeão da Liga" },
+      { minXP: 2000, title: "👑 Mestre Pokédex" }
+    ];
+
+    // 4. Base de Fallback Embutida (cobrindo todas as 9 gerações)
+    const FALLBACK_POKEMON = [
+      { id: 1, name: "Bulbasaur" }, { id: 4, name: "Charmander" }, { id: 7, name: "Squirtle" },
+      { id: 25, name: "Pikachu" }, { id: 39, name: "Jigglypuff" }, { id: 52, name: "Meowth" },
+      { id: 54, name: "Psyduck" }, { id: 65, name: "Alakazam" }, { id: 94, name: "Gengar" },
+      { id: 130, name: "Gyarados" }, { id: 133, name: "Eevee" }, { id: 143, name: "Snorlax" },
+      { id: 149, name: "Dragonite" }, { id: 150, name: "Mewtwo" }, { id: 151, name: "Mew" },
+      { id: 152, name: "Chikorita" }, { id: 155, name: "Cyndaquil" }, { id: 158, name: "Totodile" },
+      { id: 175, name: "Togepi" }, { id: 196, name: "Espeon" }, { id: 197, name: "Umbreon" },
+      { id: 212, name: "Scizor" }, { id: 248, name: "Tyranitar" }, { id: 249, name: "Lugia" },
+      { id: 252, name: "Treecko" }, { id: 255, name: "Torchic" }, { id: 258, name: "Mudkip" },
+      { id: 282, name: "Gardevoir" }, { id: 306, name: "Aggron" }, { id: 330, name: "Flygon" },
+      { id: 373, name: "Salamence" }, { id: 376, name: "Metagross" }, { id: 384, name: "Rayquaza" },
+      { id: 387, name: "Turtwig" }, { id: 390, name: "Chimchar" }, { id: 393, name: "Piplup" },
+      { id: 405, name: "Luxray" }, { id: 445, name: "Garchomp" }, { id: 448, name: "Lucario" },
+      { id: 470, name: "Leafeon" }, { id: 471, name: "Glaceon" }, { id: 493, name: "Arceus" },
+      { id: 495, name: "Snivy" }, { id: 498, name: "Tepig" }, { id: 501, name: "Oshawott" },
+      { id: 530, name: "Excadrill" }, { id: 553, name: "Krookodile" }, { id: 571, name: "Zoroark" },
+      { id: 609, name: "Chandelure" }, { id: 612, name: "Haxorus" }, { id: 635, name: "Hydreigon" },
+      { id: 650, name: "Chespin" }, { id: 653, name: "Fennekin" }, { id: 656, name: "Froakie" },
+      { id: 658, name: "Greninja" }, { id: 663, name: "Talonflame" }, { id: 681, name: "Aegislash" },
+      { id: 700, name: "Sylveon" }, { id: 706, name: "Goodra" }, { id: 718, name: "Zygarde" },
+      { id: 722, name: "Rowlet" }, { id: 725, name: "Litten" }, { id: 728, name: "Popplio" },
+      { id: 745, name: "Lycanroc" }, { id: 778, name: "Mimikyu" }, { id: 785, name: "Tapu Koko" },
+      { id: 800, name: "Necrozma" }, { id: 807, name: "Zeraora" }, { id: 809, name: "Melmetal" },
+      { id: 810, name: "Grookey" }, { id: 813, name: "Scorbunny" }, { id: 816, name: "Sobble" },
+      { id: 823, name: "Corviknight" }, { id: 849, name: "Toxtricity" }, { id: 887, name: "Dragapult" },
+      { id: 888, name: "Zacian" }, { id: 890, name: "Eternatus" }, { id: 892, name: "Urshifu" },
+      { id: 906, name: "Sprigatito" }, { id: 909, name: "Fuecoco" }, { id: 912, name: "Quaxly" },
+      { id: 937, name: "Ceruledge" }, { id: 959, name: "Tinkaton" }, { id: 979, name: "Annihilape" },
+      { id: 998, name: "Baxcalibur" }, { id: 1000, name: "Gholdengo" }, { id: 1007, name: "Koraidon" },
+      { id: 1008, name: "Miraidon" }, { id: 1017, name: "Ogerpon" }, { id: 1024, name: "Terapagos" }
+    ];
+
+    // Estado da aplicação
+    let currentDifficulty = "easy";
+    let maxLivesSlot = DIFFICULTIES[currentDifficulty].initialLives;
+    let lives = maxLivesSlot;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let highscore = 0;
+    let trainerXP = 0;
+    let discoveredCount = 0;
+    let soundEnabled = true;
+
+    try {
+      highscore = Number(localStorage.getItem("mestre_pokedex_highscore_v3") || 0);
+      bestStreak = Number(localStorage.getItem("mestre_pokedex_best_streak_v3") || 0);
+      trainerXP = Number(localStorage.getItem("mestre_pokedex_xp_v3") || 0);
+    } catch (e) {}
+
+    let selectedGens = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    let pokemonList = [];
+    let currentPokemon = null;
+    let roundLocked = false;
+    let loadToken = 0;
+    let timerInterval = null;
+    let timeRemaining = 0;
+    let activeAudio = null;
+
+    // Elementos do DOM
+    const dbStatusEl = document.getElementById("db-status");
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
+    const rankBadgeEl = document.getElementById("rank-badge");
+    const xpCurrentEl = document.getElementById("xp-current");
+    const xpNextEl = document.getElementById("xp-next");
+    const xpBarFillEl = document.getElementById("xp-bar-fill");
+    const xpFloatEl = document.getElementById("xp-float");
+
+    const livesContainer = document.getElementById("lives-container");
+    const scoreEl = document.getElementById("score");
+    const highscoreEl = document.getElementById("highscore");
+    const streakEl = document.getElementById("streak");
+    const bestStreakEl = document.getElementById("best-streak");
+    const discoveredProgressEl = document.getElementById("discovered-progress");
+
+    const diffButtons = document.querySelectorAll(".diff-btn");
+    const diffRuleHintEl = document.getElementById("diff-rule-hint");
+    const genGrid = document.getElementById("gen-grid");
+    const activePoolCountEl = document.getElementById("active-pool-count");
+    const btnSelectAll = document.getElementById("btn-select-all");
+    const btnClearGens = document.getElementById("btn-clear-gens");
+
+    const dexNumberEl = document.getElementById("dex-number");
+    const genTagEl = document.getElementById("gen-tag");
+    const cryReplayBtn = document.getElementById("cry-replay-btn");
+    const timerWrapperEl = document.getElementById("timer-wrapper");
+    const timerFillEl = document.getElementById("timer-fill");
+    const timerBadgeEl = document.getElementById("timer-badge");
+    const loaderEl = document.getElementById("loader");
+    const pokemonImg = document.getElementById("pokemon-img");
+
+    const typeAnswerBox = document.getElementById("type-answer-box");
+    const guessForm = document.getElementById("guess-form");
+    const nameInput = document.getElementById("name-input");
+    const submitNameBtn = document.getElementById("submit-name-btn");
+    const optionsGrid = document.getElementById("options-grid");
+
+    const feedbackMsg = document.getElementById("feedback-msg");
+    const nextBtn = document.getElementById("next-btn");
+    const toastNoticeEl = document.getElementById("toast-notice");
+
+    // Toast discreto
+    let toastTimeout = null;
+    function showToast(msg) {
+      toastNoticeEl.textContent = msg;
+      toastNoticeEl.classList.add("visible");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastNoticeEl.classList.remove("visible");
+      }, 2800);
+    }
+
+    // Alternar som
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      showToast(soundEnabled ? "Som ativado" : "Som silenciado");
+    });
+
+    // Áudio do Pokémon: Tenta tocar o Cry Oficial (.ogg) e usa Web Audio API retro como fallback garantido
+    function playSynthCryFallback(pokemonId) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // Gera assinatura sonora única baseada no ID do Pokémon
+        const baseFreq = 220 + ((pokemonId * 37) % 440);
+        const modFreq = 12 + (pokemonId % 28);
+        const waveTypes = ["square", "sawtooth", "triangle"];
+        const wave = waveTypes[pokemonId % waveTypes.length];
+
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const mainGain = ctx.createGain();
+
+        osc.type = wave;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + 0.42);
+
+        lfo.type = "sine";
+        lfo.frequency.setValueAtTime(modFreq, now);
+        lfoGain.gain.setValueAtTime(45, now);
+
+        mainGain.gain.setValueAtTime(0.001, now);
+        mainGain.gain.linearRampToValueAtTime(0.16, now + 0.03);
+        mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        osc.connect(mainGain);
+        mainGain.connect(ctx.destination);
+
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 0.5);
+        lfo.stop(now + 0.5);
+      } catch (e) {}
+    }
+
+    function playPokemonCry(pokemonId) {
+      if (!soundEnabled || !pokemonId) return;
+      try {
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio = null;
+        }
+        const cryUrl = `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${pokemonId}.ogg`;
+        const audio = new Audio(cryUrl);
+        audio.volume = 0.65;
+        activeAudio = audio;
+        audio.onerror = () => playSynthCryFallback(pokemonId);
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => playSynthCryFallback(pokemonId));
+        }
+      } catch (e) {
+        playSynthCryFallback(pokemonId);
+      }
+    }
+
+    cryReplayBtn.addEventListener("click", () => {
+      if (currentPokemon) {
+        playPokemonCry(currentPokemon.id);
+      }
+    });
+
+    // Renderiza Pokébolas SVG de vida
+    function createPokeballSVG(isLost) {
+      return `
+        <svg class="pokeball-life ${isLost ? "lost" : ""}" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="45" fill="#ffffff" stroke="#0f172a" stroke-width="7"/>
+          <path d="M 5 50 A 45 45 0 0 1 95 50 Z" fill="#ef4444"/>
+          <line x1="5" y1="50" x2="95" y2="50" stroke="#0f172a" stroke-width="8"/>
+          <circle cx="50" cy="50" r="15" fill="#ffffff" stroke="#0f172a" stroke-width="7"/>
+          <circle cx="50" cy="50" r="6" fill="#94a3b8"/>
+        </svg>
+      `;
+    }
+
+    function renderLives() {
+      const totalSlots = Math.max(maxLivesSlot, lives);
+      let html = "";
+      for (let i = 0; i < totalSlots; i++) {
+        html += createPokeballSVG(i >= lives);
+      }
+      livesContainer.innerHTML = html;
+    }
+
+    // Atualiza placar, recorde, sequência atual e maior sequência
+    function updateScores() {
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+
+      if (score > highscore) {
+        highscore = score;
+        try {
+          localStorage.setItem("mestre_pokedex_highscore_v3", String(highscore));
+        } catch (e) {}
+      }
+      highscoreEl.textContent = highscore;
+
+      if (streak > bestStreak) {
+        bestStreak = streak;
+        try {
+          localStorage.setItem("mestre_pokedex_best_streak_v3", String(bestStreak));
+        } catch (e) {}
+      }
+      bestStreakEl.textContent = bestStreak;
+
+      const remainder = discoveredCount % 50;
+      discoveredProgressEl.textContent = `${remainder}/50 (${discoveredCount})`;
+    }
+
+    // Atualiza XP e Patente do Treinador
+    function getRankInfo(xp) {
+      let currentIdx = 0;
+      for (let i = 0; i < TRAINER_RANKS.length; i++) {
+        if (xp >= TRAINER_RANKS[i].minXP) {
+          currentIdx = i;
+        }
+      }
+      const current = TRAINER_RANKS[currentIdx];
+      const next = TRAINER_RANKS[currentIdx + 1] || null;
+      return { current, next };
+    }
+
+    function renderXP(gainedXP = 0) {
+      const prevRank = getRankInfo(trainerXP - gainedXP).current.title;
+      const { current, next } = getRankInfo(trainerXP);
+
+      rankBadgeEl.textContent = current.title;
+      xpCurrentEl.textContent = trainerXP;
+
+      if (next) {
+        xpNextEl.textContent = next.minXP;
+        const progress = ((trainerXP - current.minXP) / (next.minXP - current.minXP)) * 100;
+        xpBarFillEl.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+      } else {
+        xpNextEl.textContent = "MÁX";
+        xpBarFillEl.style.width = "100%";
+      }
+
+      if (gainedXP > 0) {
+        xpFloatEl.textContent = `+${gainedXP} XP`;
+        xpFloatEl.classList.add("show");
+        setTimeout(() => xpFloatEl.classList.remove("show"), 1300);
+
+        if (current.title !== prevRank) {
+          showToast(`Evolução de Treinador! Você alcançou ${current.title}!`);
+        }
+      }
+    }
+
+    function addXP(amount) {
+      trainerXP += amount;
+      try {
+        localStorage.setItem("mestre_pokedex_xp_v3", String(trainerXP));
+      } catch (e) {}
+      renderXP(amount);
+    }
+
+    // Formatação de nomes oficiais e espécies especiais
+    function formatPokemonName(rawName) {
+      const specialNames = {
+        "nidoran-f": "Nidoran♀",
+        "nidoran-m": "Nidoran♂",
+        "mr-mime": "Mr. Mime",
+        "mime-jr": "Mime Jr.",
+        "mr-rime": "Mr. Rime",
+        "ho-oh": "Ho-Oh",
+        "porygon-z": "Porygon-Z",
+        "jangmo-o": "Jangmo-o",
+        "hakamo-o": "Hakamo-o",
+        "kommo-o": "Kommo-o",
+        "type-null": "Type: Null",
+        "tapu-koko": "Tapu Koko",
+        "tapu-lele": "Tapu Lele",
+        "tapu-bulu": "Tapu Bulu",
+        "tapu-fini": "Tapu Fini",
+        "great-tusk": "Great Tusk",
+        "scream-tail": "Scream Tail",
+        "brute-bonnet": "Brute Bonnet",
+        "flutter-mane": "Flutter Mane",
+        "slither-wing": "Slither Wing",
+        "sandy-shocks": "Sandy Shocks",
+        "iron-treads": "Iron Treads",
+        "iron-bundle": "Iron Bundle",
+        "iron-hands": "Iron Hands",
+        "iron-jugulis": "Iron Jugulis",
+        "iron-moth": "Iron Moth",
+        "iron-thorns": "Iron Thorns",
+        "roaring-moon": "Roaring Moon",
+        "iron-valiant": "Iron Valiant",
+        "walking-wake": "Walking Wake",
+        "iron-leaves": "Iron Leaves",
+        "gouging-fire": "Gouging Fire",
+        "raging-bolt": "Raging Bolt",
+        "iron-boulder": "Iron Boulder",
+        "iron-crown": "Iron Crown",
+        "wo-chien": "Wo-Chien",
+        "chien-pao": "Chien-Pao",
+        "ting-lu": "Ting-Lu",
+        "chi-yu": "Chi-Yu"
+      };
+      if (specialNames[rawName]) return specialNames[rawName];
+      return rawName
+        .split("-")[0]
+        .replace(/^\w/, (c) => c.toUpperCase());
+    }
+
+    // Normalização tolerante para digitação no Médio e Difícil
+    function normalizeGuessText(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/♀/g, "f")
+        .replace(/♂/g, "m")
+        .replace(/[^a-z0-9]/g, "");
+    }
+
+    function isTypedNameMatch(typed, pokemonObj) {
+      const cleanTyped = normalizeGuessText(typed);
+      if (!cleanTyped) return false;
+      const cleanDisplay = normalizeGuessText(pokemonObj.name);
+      const cleanRaw = normalizeGuessText(pokemonObj.rawName || pokemonObj.name);
+      return cleanTyped === cleanDisplay || cleanTyped === cleanRaw;
+    }
+
+    function getGenerationById(id) {
+      const found = GENERATIONS.find(g => id >= g.start && id <= g.end);
+      return found ? found.short : "Pokédex";
+    }
+
+    function getArtworkUrl(id) {
+      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+    }
+
+    // Carrega os 1.025 Pokémon via PokeAPI com fallback embutido
+    async function fetchAllPokemon() {
+      try {
+        const res = await fetch("https://pokeapi.co/api/v2/pokemon-species?limit=1025");
+        if (!res.ok) throw new Error("Erro HTTP PokeAPI");
+        const data = await res.json();
+        pokemonList = data.results.map((item, idx) => ({
+          id: idx + 1,
+          rawName: item.name,
+          name: formatPokemonName(item.name)
+        }));
+        dbStatusEl.textContent = "1.025 Online";
+      } catch (err) {
+        pokemonList = FALLBACK_POKEMON.map(p => ({ ...p, rawName: p.name }));
+        dbStatusEl.textContent = "Base Offline";
+      }
+      updatePoolCount();
+    }
+
+    // Filtra o pool ativo pelas gerações marcadas
+    function getFilteredPool() {
+      const pool = pokemonList.filter(p => {
+        const gen = GENERATIONS.find(g => p.id >= g.start && p.id <= g.end);
+        return gen && selectedGens.has(gen.id);
+      });
+      return pool.length >= 4 ? pool : pokemonList;
+    }
+
+    function updatePoolCount() {
+      activePoolCountEl.textContent = getFilteredPool().length;
+    }
+
+    // Renderiza checkboxes das 9 gerações
+    function renderGenerationCheckboxes() {
+      genGrid.innerHTML = "";
+      GENERATIONS.forEach(gen => {
+        const isChecked = selectedGens.has(gen.id);
+        const label = document.createElement("label");
+        label.className = `gen-chip ${isChecked ? "checked" : ""}`;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isChecked;
+        checkbox.value = gen.id;
+
+        checkbox.addEventListener("change", () => {
+          if (!checkbox.checked && selectedGens.size === 1) {
+            checkbox.checked = true;
+            showToast("Mantenha pelo menos 1 geração selecionada!");
+            return;
+          }
+          if (checkbox.checked) {
+            selectedGens.add(gen.id);
+            label.classList.add("checked");
+          } else {
+            selectedGens.delete(gen.id);
+            label.classList.remove("checked");
+          }
+          updatePoolCount();
+          if (!roundLocked) {
+            startNewRound();
+          }
+        });
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = gen.label;
+
+        label.appendChild(checkbox);
+        label.appendChild(textSpan);
+        genGrid.appendChild(label);
+      });
+    }
+
+    btnSelectAll.addEventListener("click", () => {
+      GENERATIONS.forEach(g => selectedGens.add(g.id));
+      renderGenerationCheckboxes();
+      updatePoolCount();
+      if (!roundLocked) startNewRound();
+    });
+
+    btnClearGens.addEventListener("click", () => {
+      selectedGens = new Set([1]);
+      renderGenerationCheckboxes();
+      updatePoolCount();
+      showToast("Mantida apenas Gen 1 (Kanto).");
+      if (!roundLocked) startNewRound();
+    });
+
+    // Reinicia partida com as regras da dificuldade escolhida
+    function resetMatchForDifficulty(diffKey) {
+      currentDifficulty = diffKey;
+      const cfg = DIFFICULTIES[diffKey];
+
+      diffButtons.forEach(b => b.classList.remove("active"));
+      document.querySelector(`.diff-btn[data-diff="${diffKey}"]`).classList.add("active");
+      diffRuleHintEl.innerHTML = `<span>${cfg.ruleText}</span>`;
+
+      maxLivesSlot = cfg.initialLives;
+      lives = cfg.initialLives;
+      score = 0;
+      streak = 0;
+      discoveredCount = 0;
+
+      renderLives();
+      updateScores();
+      startNewRound();
+    }
+
+    diffButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const diff = btn.dataset.diff;
+        if (diff === currentDifficulty) return;
+        resetMatchForDifficulty(diff);
+      });
+    });
+
+    // Cronômetro da rodada (ativo em todos os modos)
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer(seconds) {
+      stopTimer();
+      timeRemaining = seconds;
+      const startTime = performance.now();
+
+      timerFillEl.style.width = "100%";
+      timerFillEl.className = "timer-fill";
+      timerBadgeEl.textContent = `${seconds.toFixed(1)}s`;
+
+      timerInterval = setInterval(() => {
+        const elapsed = (performance.now() - startTime) / 1000;
+        timeRemaining = Math.max(0, seconds - elapsed);
+        const pct = (timeRemaining / seconds) * 100;
+
+        timerFillEl.style.width = `${pct}%`;
+        timerBadgeEl.textContent = `${timeRemaining.toFixed(1)}s`;
+
+        if (pct <= 25) {
+          timerFillEl.className = "timer-fill danger";
+        } else if (pct <= 50) {
+          timerFillEl.className = "timer-fill warning";
+        }
+
+        if (timeRemaining <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 100);
+    }
+
+    // Pré-carregamento rigoroso da silhueta antes de exibir
+    function loadSilhouetteStrictly(url, token) {
+      return new Promise((resolve, reject) => {
+        const preloader = new Image();
+        preloader.crossOrigin = "anonymous";
+        preloader.onload = () => {
+          if (token !== loadToken) return;
+
+          pokemonImg.classList.remove("revealed", "ready");
+          pokemonImg.style.filter = "brightness(0) contrast(1000%)";
+          pokemonImg.src = url;
+
+          requestAnimationFrame(() => {
+            if (token !== loadToken) return;
+            loaderEl.classList.add("hidden");
+            pokemonImg.classList.add("ready");
+            resolve();
+          });
+        };
+        preloader.onerror = () => reject(new Error("Imagem indisponível"));
+        preloader.src = url;
+      });
+    }
+
+    function pickRoundCandidates(pool, count) {
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const chosen = shuffled.slice(0, Math.max(count, 4));
+      const answer = chosen[Math.floor(Math.random() * chosen.length)];
+      return {
+        answer,
+        options: chosen.slice(0, count).sort(() => Math.random() - 0.5)
+      };
+    }
+
+    // Inicia nova rodada
+    async function startNewRound() {
+      const currentToken = ++loadToken;
+      roundLocked = true;
+      stopTimer();
+
+      const diffCfg = DIFFICULTIES[currentDifficulty];
+
+      // Oculta imagem anterior imediatamente
+      pokemonImg.classList.remove("ready", "revealed");
+      pokemonImg.removeAttribute("src");
+      loaderEl.classList.remove("hidden");
+      dexNumberEl.classList.remove("visible");
+      cryReplayBtn.classList.remove("visible");
+      nextBtn.style.display = "none";
+      feedbackMsg.className = "feedback-msg";
+      feedbackMsg.textContent = "Carregando silhueta...";
+      optionsGrid.innerHTML = "";
+
+      // Configura visibilidade de campo de digitação e botões conforme dificuldade
+      if (diffCfg.allowInput) {
+        typeAnswerBox.classList.add("active");
+        nameInput.value = "";
+        nameInput.className = "name-input";
+        nameInput.disabled = true;
+        submitNameBtn.disabled = true;
+      } else {
+        typeAnswerBox.classList.remove("active");
+      }
+
+      if (diffCfg.showButtons) {
+        optionsGrid.classList.remove("hidden");
+      } else {
+        optionsGrid.classList.add("hidden");
+      }
+
+      const pool = getFilteredPool();
+      const { answer, options } = pickRoundCandidates(pool, diffCfg.optionsCount || 4);
+      currentPokemon = answer;
+
+      genTagEl.textContent = diffCfg.showGenHint
+        ? getGenerationById(answer.id)
+        : "Gen ??? • Mistério";
+
+      try {
+        await loadSilhouetteStrictly(getArtworkUrl(answer.id), currentToken);
+      } catch (e) {
+        if (currentToken !== loadToken) return;
+        return startNewRound();
+      }
+
+      if (currentToken !== loadToken) return;
+
+      // Habilita interações após silhueta carregada
+      if (diffCfg.allowInput) {
+        nameInput.disabled = false;
+        submitNameBtn.disabled = false;
+        nameInput.focus();
+      }
+
+      if (diffCfg.showButtons) {
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = opt.name;
+          btn.dataset.id = opt.id;
+          btn.addEventListener("click", () => handleGuessResult(opt.id === currentPokemon.id, btn));
+          optionsGrid.appendChild(btn);
+        });
+      }
+
+      feedbackMsg.textContent = diffCfg.showButtons && diffCfg.allowInput
+        ? "Digite o nome ou escolha uma opção abaixo!"
+        : diffCfg.allowInput
+          ? "Digite o nome exato do Pokémon!"
+          : "Quem é esse Pokémon?";
+
+      roundLocked = false;
+      startTimer(diffCfg.timeLimit);
+    }
+
+    // Revela Pokémon no palco
+    function revealCurrentPokemon() {
+      pokemonImg.style.filter = "";
+      pokemonImg.classList.add("revealed");
+      dexNumberEl.textContent = `#${String(currentPokemon.id).padStart(4, "0")}`;
+      dexNumberEl.classList.add("visible");
+      genTagEl.textContent = getGenerationById(currentPokemon.id);
+      cryReplayBtn.classList.add("visible");
+    }
+
+    function lockInputsAndHighlightAnswer(clickedBtn = null) {
+      nameInput.disabled = true;
+      submitNameBtn.disabled = true;
+
+      const buttons = optionsGrid.querySelectorAll(".option-btn");
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (Number(btn.dataset.id) === currentPokemon.id) {
+          btn.classList.add("correct");
+        }
+      });
+
+      if (clickedBtn && Number(clickedBtn.dataset.id) !== currentPokemon.id) {
+        clickedBtn.classList.add("wrong");
+      }
+    }
+
+    // Processa acerto ou erro
+    function handleGuessResult(isCorrect, clickedBtn = null, fromInput = false) {
+      if (roundLocked) return;
+      roundLocked = true;
+      stopTimer();
+
+      const diffCfg = DIFFICULTIES[currentDifficulty];
+      lockInputsAndHighlightAnswer(clickedBtn);
+      revealCurrentPokemon();
+
+      if (isCorrect) {
+        if (fromInput) {
+          nameInput.classList.add("correct");
+          nameInput.value = currentPokemon.name;
+        }
+
+        // Toca o som do Pokémon descoberto
+        playPokemonCry(currentPokemon.id);
+
+        streak += 1;
+        discoveredCount += 1;
+
+        const comboBonus = Math.min(streak - 1, 5) * 5;
+        const earnedPoints = diffCfg.basePoints + comboBonus;
+        const earnedXP = diffCfg.baseXP + comboBonus;
+
+        score += earnedPoints;
+        addXP(earnedXP);
+
+        // A cada 50 Pokémon acertados ganha +1 vida
+        let extraLifeMsg = "";
+        if (discoveredCount > 0 && discoveredCount % 50 === 0) {
+          lives += 1;
+          if (lives > maxLivesSlot) {
+            maxLivesSlot = lives;
+          }
+          renderLives();
+          extraLifeMsg = " | +1 VIDA BÔNUS (50 Pokémon)!";
+          showToast(`🎉 Marco de ${discoveredCount} Pokémon! Você ganhou +1 vida!`);
+        }
+
+        updateScores();
+
+        feedbackMsg.className = "feedback-msg win";
+        feedbackMsg.textContent = `Acertou! É ${currentPokemon.name}! (+${earnedPoints} pts)${extraLifeMsg}`;
+        nextBtn.textContent = "Próximo Pokémon ➔";
+        nextBtn.className = "next-btn";
+        nextBtn.style.display = "block";
+      } else {
+        if (fromInput) {
+          nameInput.classList.add("wrong");
+        }
+        streak = 0;
+        lives -= 1;
+        renderLives();
+        updateScores();
+
+        if (lives <= 0) {
+          feedbackMsg.className = "feedback-msg lose";
+          feedbackMsg.textContent = `Fim de jogo! Era ${currentPokemon.name}. Pontuação final: ${score}`;
+          nextBtn.textContent = "Jogar Novamente ↻";
+          nextBtn.className = "next-btn restart";
+        } else {
+          feedbackMsg.className = "feedback-msg lose";
+          feedbackMsg.textContent = `Errou! Era ${currentPokemon.name}.`;
+          nextBtn.textContent = "Próximo Pokémon ➔";
+          nextBtn.className = "next-btn";
+        }
+        nextBtn.style.display = "block";
+      }
+    }
+
+    // Quando o cronômetro zera
+    function handleTimeout() {
+      if (roundLocked) return;
+      roundLocked = true;
+
+      lockInputsAndHighlightAnswer(null);
+      revealCurrentPokemon();
+
+      streak = 0;
+      lives -= 1;
+      renderLives();
+      updateScores();
+
+      if (lives <= 0) {
+        feedbackMsg.className = "feedback-msg lose";
+        feedbackMsg.textContent = `Tempo esgotado! Fim de jogo! Era ${currentPokemon.name}.`;
+        nextBtn.textContent = "Jogar Novamente ↻";
+        nextBtn.className = "next-btn restart";
+      } else {
+        feedbackMsg.className = "feedback-msg lose";
+        feedbackMsg.textContent = `Tempo esgotado! Era ${currentPokemon.name}.`;
+        nextBtn.textContent = "Próximo Pokémon ➔";
+        nextBtn.className = "next-btn";
+      }
+      nextBtn.style.display = "block";
+    }
+
+    // Envio por digitação (Médio e Difícil)
+    guessForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (roundLocked || !currentPokemon) return;
+      const typed = nameInput.value.trim();
+      if (!typed) {
+        nameInput.focus();
+        return;
+      }
+      const correct = isTypedNameMatch(typed, currentPokemon);
+      handleGuessResult(correct, null, true);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (lives <= 0) {
+        resetMatchForDifficulty(currentDifficulty);
+      } else {
+        startNewRound();
+      }
+    });
+
+    // Inicialização
+    window.onload = async function () {
+      const initialCfg = DIFFICULTIES[currentDifficulty];
+      diffRuleHintEl.innerHTML = `<span>${initialCfg.ruleText}</span>`;
+      renderLives();
+      updateScores();
+      renderXP(0);
+      renderGenerationCheckboxes();
+      await fetchAllPokemon();
+      startNewRound();
+    };
+  </script>
+</body>
+</html>
